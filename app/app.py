@@ -5,27 +5,121 @@ import pandas as pd
 import streamlit as st
 
 
+# --------------------------------------------------
 # Page configuration
+# --------------------------------------------------
+
 st.set_page_config(
     page_title="Saudi Aviation Intelligence",
     layout="wide"
 )
 
 
+# --------------------------------------------------
+# Custom CSS
+# --------------------------------------------------
+
+st.markdown(
+    """
+    <style>
+
+    .block-container {
+        padding-top: 2rem;
+        padding-bottom: 2rem;
+        max-width: 1200px;
+    }
+
+    h1 {
+        font-size: 2.6rem !important;
+        font-weight: 700 !important;
+        margin-bottom: 0.4rem !important;
+    }
+
+    h2 {
+        font-size: 1.8rem !important;
+        margin-top: 1.2rem !important;
+    }
+
+    h3 {
+        font-size: 1.3rem !important;
+    }
+
+    div[data-testid="stMetric"] {
+        background-color: #f7f8fa;
+        border: 1px solid #e4e7eb;
+        border-radius: 12px;
+        padding: 1rem;
+    }
+
+    div[data-testid="stMetricLabel"] {
+        font-size: 0.9rem;
+    }
+
+    div[data-testid="stMetricValue"] {
+        font-size: 1.6rem;
+        font-weight: 650;
+    }
+
+    div[role="radiogroup"] {
+        gap: 0.5rem;
+    }
+
+    div[role="radiogroup"] label {
+        background-color: #f3f4f6;
+        border: 1px solid #dcdfe4;
+        border-radius: 10px;
+        padding: 0.55rem 1rem;
+        cursor: pointer;
+    }
+
+    div[role="radiogroup"] label:hover {
+        background-color: #eceef1;
+    }
+
+    div[data-testid="stButton"] button {
+        border-radius: 10px;
+        padding: 0.6rem 1.2rem;
+        font-weight: 600;
+    }
+
+    div[data-baseweb="select"] > div {
+        border-radius: 10px;
+    }
+
+    input {
+        border-radius: 10px !important;
+    }
+
+    hr {
+        margin-top: 1.2rem;
+        margin-bottom: 1.2rem;
+    }
+
+    </style>
+    """,
+    unsafe_allow_html=True
+)
+
+
+# --------------------------------------------------
 # Project paths
+# --------------------------------------------------
+
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 MODEL_PATH = PROJECT_ROOT / "models" / "passenger_random_forest.joblib"
 DATA_PATH = PROJECT_ROOT / "processed" / "flights_clean.csv"
 
 
-# Load trained model
+# --------------------------------------------------
+# Load resources
+# --------------------------------------------------
+
 @st.cache_resource
 def load_model():
     return joblib.load(MODEL_PATH)
 
 
-# Load cleaned aviation data
 @st.cache_data
 def load_data():
     return pd.read_csv(DATA_PATH)
@@ -37,7 +131,10 @@ data = load_data()
 data["Date"] = pd.to_datetime(data["Date"])
 
 
+# --------------------------------------------------
 # Header
+# --------------------------------------------------
+
 st.title("Saudi Aviation Intelligence")
 
 st.write(
@@ -46,7 +143,10 @@ st.write(
 )
 
 
-# Top navigation
+# --------------------------------------------------
+# Navigation
+# --------------------------------------------------
+
 page = st.radio(
     "Navigation",
     ["Overview", "Passenger Traffic Prediction"],
@@ -58,7 +158,7 @@ st.divider()
 
 
 # --------------------------------------------------
-# OVERVIEW
+# OVERVIEW PAGE
 # --------------------------------------------------
 
 if page == "Overview":
@@ -98,7 +198,6 @@ if page == "Overview":
             f"{start_date.year}–{end_date.year}"
         )
 
-
     monthly_passengers = (
         data.groupby("Date")["Total of Passengers"]
         .sum()
@@ -110,7 +209,8 @@ if page == "Overview":
     st.line_chart(
         monthly_passengers,
         x="Date",
-        y="Total of Passengers"
+        y="Total of Passengers",
+        use_container_width=True
     )
 
 
@@ -127,61 +227,65 @@ elif page == "Passenger Traffic Prediction":
         "using the trained Random Forest model."
     )
 
+    form_col1, form_col2 = st.columns(2)
 
-    side = st.selectbox(
-        "Direction",
-        ["IN", "OUT"]
-    )
+    with form_col1:
 
+        side = st.selectbox(
+            "Direction",
+            ["IN", "OUT"]
+        )
 
-    flight_type = st.selectbox(
-        "Flight Type",
-        ["Domestic", "International"]
-    )
+        flight_type = st.selectbox(
+            "Flight Type",
+            ["Domestic", "International"]
+        )
 
+        year = st.number_input(
+            "Year",
+            min_value=2021,
+            max_value=2030,
+            value=2025,
+            step=1
+        )
 
-    year = st.number_input(
-        "Year",
-        min_value=2021,
-        max_value=2030,
-        value=2025,
-        step=1
-    )
+    with form_col2:
 
+        month = st.selectbox(
+            "Month",
+            [
+                "Jan", "Feb", "Mar", "Apr",
+                "May", "Jun", "Jul", "Aug",
+                "Sep", "Oct", "Nov", "Dec"
+            ]
+        )
 
-    month = st.selectbox(
-        "Month",
-        [
-            "Jan", "Feb", "Mar", "Apr",
-            "May", "Jun", "Jul", "Aug",
-            "Sep", "Oct", "Nov", "Dec"
-        ]
-    )
+        destinations = sorted(
+            data["DESTINATION City"]
+            .dropna()
+            .unique()
+            .tolist()
+        )
 
+        destination = st.selectbox(
+            "Destination City",
+            destinations,
+            help="Destinations available in the historical training dataset."
+        )
 
-    destinations = sorted(
-        data["DESTINATION City"]
-        .dropna()
-        .unique()
-        .tolist()
-    )
+        total_flights_input = st.number_input(
+            "Total Number of Flights",
+            min_value=0,
+            value=100,
+            step=1
+        )
 
-    destination = st.selectbox(
-        "Destination City",
-        destinations,
-        help="Destinations available in the historical training dataset."
-    )
+    st.write("")
 
-
-    total_flights_input = st.number_input(
-        "Total Number of Flights",
-        min_value=0,
-        value=100,
-        step=1
-    )
-
-
-    if st.button("Predict Passenger Traffic"):
+    if st.button(
+        "Predict Passenger Traffic",
+        use_container_width=True
+    ):
 
         input_data = pd.DataFrame({
             "Side": [side],
