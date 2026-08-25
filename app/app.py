@@ -229,6 +229,10 @@ elif page == "Passenger Traffic Prediction":
 
     form_col1, form_col2 = st.columns(2)
 
+    # --------------------------
+    # Left column
+    # --------------------------
+
     with form_col1:
 
         side = st.selectbox(
@@ -249,6 +253,24 @@ elif page == "Passenger Traffic Prediction":
             step=1
         )
 
+    # --------------------------
+    # Filter valid destinations
+    # --------------------------
+
+    valid_destinations = sorted(
+        data.loc[
+            data["Type"] == flight_type,
+            "DESTINATION City"
+        ]
+        .dropna()
+        .unique()
+        .tolist()
+    )
+
+    # --------------------------
+    # Right column
+    # --------------------------
+
     with form_col2:
 
         month = st.selectbox(
@@ -260,27 +282,27 @@ elif page == "Passenger Traffic Prediction":
             ]
         )
 
-        destinations = sorted(
-            data["DESTINATION City"]
-            .dropna()
-            .unique()
-            .tolist()
-        )
-
         destination = st.selectbox(
             "Destination City",
-            destinations,
-            help="Destinations available in the historical training dataset."
+            valid_destinations,
+            help=(
+                "Only destinations classified under the selected "
+                "flight type in the historical dataset are shown."
+            )
         )
 
         total_flights_input = st.number_input(
             "Total Number of Flights",
-            min_value=0,
+            min_value=1,
             value=100,
             step=1
         )
 
     st.write("")
+
+    # --------------------------------------------------
+    # Prediction
+    # --------------------------------------------------
 
     if st.button(
         "Predict Passenger Traffic",
@@ -300,8 +322,6 @@ elif page == "Passenger Traffic Prediction":
 
         passengers_per_flight = (
             prediction / total_flights_input
-            if total_flights_input > 0
-            else 0
         )
 
         st.subheader("Prediction Results")
