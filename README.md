@@ -4,6 +4,10 @@ Saudi Aviation Intelligence is a machine learning and data analytics project for
 
 The project covers the full data science workflow, including dataset auditing, data preprocessing, exploratory data analysis, feature engineering, model development, model evaluation, and deployment through an interactive Streamlit application.
 
+## Live Application
+
+[Open the deployed Streamlit app](https://saudi-aviation-intelligence.streamlit.app/)
+
 ## Project Overview
 
 The objective of this project is to analyze patterns in Saudi aviation traffic and develop a machine learning model capable of estimating passenger volume from operational flight information.
