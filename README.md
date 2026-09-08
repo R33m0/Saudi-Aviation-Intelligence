@@ -11,8 +11,8 @@ The trained model is deployed through an interactive Streamlit application
 https://saudi-aviation-intelligence.streamlit.app
 
 The application includes two main components:
-- **Historical Aviation Overview** — summarizes passenger and flight activity across the dataset.
-- **Passenger Traffic Prediction** — allows users to define an aviation scenario and estimate passenger traffic using the trained machine learning model.
+- **Historical Aviation Overview**: Summarizes passenger and flight activity across the dataset.
+- **Passenger Traffic Prediction**: Allows users to define an aviation scenario and estimate passenger traffic using the trained machine learning model.
 
 - ### Historical Aviation Overview
 
